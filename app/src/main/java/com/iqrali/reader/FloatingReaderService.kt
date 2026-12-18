@@ -33,57 +33,34 @@ class FloatingReaderService : Service() {
                 setColor(Color.rgb(22, 132, 133))
                 setStroke(2, Color.WHITE)
             }
-            contentDescription = "اقرأ لي - زر عائم"
+            contentDescription = "اقرأ لي - زر تحديد الشاشة"
         }
-
-        val type = if (Build.VERSION.SDK_INT >= 26)
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else WindowManager.LayoutParams.TYPE_PHONE
-
+        val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE
         params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.WRAP_CONTENT,
-            type,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.TOP or Gravity.END
-            x = 18
-            y = 360
-        }
+        ).apply { gravity = Gravity.TOP or Gravity.END; x = 18; y = 360 }
 
         bubble?.setOnTouchListener(object : View.OnTouchListener {
-            private var downX = 0f
-            private var downY = 0f
-            private var startX = 0
-            private var startY = 0
-            private var moved = false
-
+            private var downX = 0f; private var downY = 0f
+            private var startX = 0; private var startY = 0; private var moved = false
             override fun onTouch(v: View, event: MotionEvent): Boolean {
                 val p = params ?: return false
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        downX = event.rawX
-                        downY = event.rawY
-                        startX = p.x
-                        startY = p.y
-                        moved = false
+                        downX = event.rawX; downY = event.rawY; startX = p.x; startY = p.y; moved = false
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
-                        val dx = (event.rawX - downX).toInt()
-                        val dy = (event.rawY - downY).toInt()
+                        val dx = (event.rawX - downX).toInt(); val dy = (event.rawY - downY).toInt()
                         if (kotlin.math.abs(dx) > 8 || kotlin.math.abs(dy) > 8) moved = true
-                        p.x = (startX - dx).coerceAtLeast(0)
-                        p.y = (startY + dy).coerceAtLeast(0)
-                        window?.updateViewLayout(bubble, p)
-                        return true
+                        p.x = (startX - dx).coerceAtLeast(0); p.y = (startY + dy).coerceAtLeast(0)
+                        window?.updateViewLayout(bubble, p); return true
                     }
                     MotionEvent.ACTION_UP -> {
                         if (!moved) {
-                            val i = Intent(this@FloatingReaderService, MainActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            val i = Intent(this@FloatingReaderService, CapturePermissionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(i)
                         }
                         return true
@@ -92,17 +69,9 @@ class FloatingReaderService : Service() {
                 return false
             }
         })
-
         window?.addView(bubble, params)
         return START_STICKY
     }
-
-    override fun onDestroy() {
-        bubble?.let { window?.removeView(it) }
-        bubble = null
-        params = null
-        super.onDestroy()
-    }
-
+    override fun onDestroy() { bubble?.let { window?.removeView(it) }; bubble = null; params = null; super.onDestroy() }
     override fun onBind(intent: Intent?): IBinder? = null
 }
